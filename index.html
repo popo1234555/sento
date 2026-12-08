@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee4">
+  <title>おふろぐ</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap");
+    :root {
+      --paper: #f5eee4;
+      --paper-light: #fffaf2;
+      --ink: #263746;
+      --muted: #857e75;
+      --line: #ded2c3;
+      --rose: #d98172;
+      --rose-deep: #b75d53;
+      --tile: #e7d9ca;
+      --blue: #304e62;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#dfd1c1 0.7px, transparent 0.7px);
+      background-size: 19px 19px;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { width: min(1440px, calc(100% - 64px)); margin: 0 auto; }
+    .topline { height: 8px; background: repeating-linear-gradient(90deg, var(--rose) 0 26px, var(--paper-light) 26px 52px); }
+    header { position: relative; padding: clamp(42px, 7vw, 92px) 0 38px; overflow: hidden; }
+    header::after {
+      content: ""; position: absolute; z-index: -1; width: 330px; height: 330px; right: 3%; top: 4px;
+      border: 1px solid rgb(183 93 83 / .18); border-radius: 50%;
+      box-shadow: 0 0 0 24px rgb(183 93 83 / .035), 0 0 0 48px rgb(183 93 83 / .025);
+    }
+    .brandline { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; color: var(--rose-deep); font: 600 11px/1.3 sans-serif; letter-spacing: .22em; }
+    .mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: var(--rose); color: white; font: 700 16px/1 sans-serif; letter-spacing: 0; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 26px; }
+    h1 { margin: 0; color: #203f54; font-family: "Yuji Boku", "Hiragino Mincho ProN", serif; font-size: clamp(68px, 10vw, 128px); font-weight: 700; -webkit-text-stroke: .35px currentColor; letter-spacing: .08em; line-height: 1; text-shadow: 0 2px 0 rgb(32 63 84 / .12); }
+    .question { max-width: 410px; margin: 0 0 4px; color: var(--ink); font-size: clamp(17px, 2vw, 24px); font-weight: 500; line-height: 1.8; letter-spacing: .04em; }
+    .question::before { content: "いま気になっていること"; display: block; margin-bottom: 6px; color: var(--rose-deep); font: 600 10px/1.4 sans-serif; letter-spacing: .15em; }
+    .underbar { display: flex; align-items: center; gap: 12px; margin-top: 34px; }
+    .underbar::before, .underbar::after { content: ""; height: 1px; background: var(--line); }
+    .underbar::before { flex: 1; }
+    .underbar::after { width: 74px; background: var(--rose); }
+    .bath-mark { color: var(--rose-deep); font-size: 15px; letter-spacing: .2em; }
+    main { padding: 4px 0 90px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+    .checklist-section { margin: 0 0 48px; }
+    .checklist-head-controls { display: flex; align-items: center; gap: 12px; }
+    .checklist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .checklist-category { min-width: 0; padding: 15px; border: 1px solid var(--line); background: rgb(255 250 242 / .78); }
+    .checklist-category-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+    .checklist-category-title { margin: 0; color: var(--blue); font-size: 13px; line-height: 1.5; }
+    .checklist-category-count { flex: 0 0 auto; color: var(--muted); font: 10px/1.5 sans-serif; }
+    .checklist-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin: 0; padding: 0; list-style: none; }
+    .checklist-item { min-width: 0; padding: 4px 0; border-bottom: 1px solid rgb(222 210 195 / .7); }
+    .checklist-tag { display: grid; width: 100%; grid-template-columns: 25px minmax(0, 1fr) 14px; align-items: baseline; gap: 6px; padding: 6px 5px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+    .checklist-tag:hover { background: #f5eee4; }
+    .checklist-tag[aria-pressed="true"] { border-color: #d7aaa0; background: #f6e9e4; }
+    .checklist-tag:focus-visible, .clear-filters:focus-visible { outline: 2px solid var(--rose-deep); outline-offset: 2px; }
+    .checklist-number { color: var(--rose-deep); font: 700 11px/1.5 sans-serif; font-variant-numeric: tabular-nums; }
+    .checklist-label { color: var(--ink); font-size: 12px; line-height: 1.6; }
+    .checklist-check { color: var(--rose-deep); font-size: 12px; font-weight: 700; text-align: center; }
+    .checklist-tag[aria-pressed="true"] .checklist-check::before { content: "✓"; }
+    .filter-instructions { margin: -10px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .clear-filters { padding: 5px 9px; border: 1px solid var(--line); background: var(--paper-light); color: var(--blue); font-size: 11px; cursor: pointer; }
+    .clear-filters[hidden], .no-results[hidden] { display: none; }
+    .no-results { margin: 0 0 28px; padding: 24px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+    h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .14em; }
+    .count { color: var(--muted); font: 12px/1.5 sans-serif; letter-spacing: .08em; }
+    .groups { display: flex; flex-direction: column; gap: 38px; }
+    .bath-group { padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+    .group-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 17px; padding: 0 4px 14px; border-bottom: 1px solid var(--line); }
+    .group-metadata { display: flex; align-items: end; gap: clamp(18px, 4vw, 52px); }
+    .group-meta { display: grid; gap: 4px; }
+    .group-label { color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+    .group-date { margin: 0; color: var(--blue); font-family: inherit; font-size: 20px; font-weight: 500; }
+    .group-title { margin: 0; color: var(--blue); font-family: inherit; font-size: 25px; font-weight: 600; letter-spacing: .04em; }
+    .group-titleline { display: flex; align-items: center; gap: 11px; }
+    .nonbath-stamp { display: grid; flex: 0 0 auto; width: 42px; height: 42px; place-items: center; border: 3px double #a5453b; border-radius: 50%; color: #a5453b; font: 700 10px/1.05 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .04em; writing-mode: vertical-rl; transform: rotate(-7deg); opacity: .82; }
+    .group-total { color: var(--muted); font-size: 11px; letter-spacing: .08em; white-space: nowrap; }
+    .result-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); align-items: center; gap: 20px; margin: 0 0 18px; padding: 18px; border: 1px solid #d4e3e5; background: linear-gradient(135deg, #edf7f7, var(--paper-light)); }
+    .result-overview { min-width: 0; }
+    .overall-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 5px; }
+    .overall-label { color: var(--muted); font-size: 11px; letter-spacing: .06em; }
+    .overall-percent { color: var(--rose-deep); font-size: 28px; font-weight: 700; line-height: 1; }
+    .overall-count { color: var(--muted); font-size: 11px; }
+    .metric-source { margin: 0 0 12px; color: var(--muted); font-size: 10px; }
+    .category-stats { display: grid; gap: 9px; }
+    .category-row { display: grid; gap: 4px; }
+    .category-row-head, .category-row-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .category-name { color: var(--ink); font-size: 11px; line-height: 1.4; }
+    .category-percent { color: var(--blue); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .category-row-foot { color: var(--muted); font-size: 9px; }
+    .category-track { flex: 1; height: 4px; overflow: hidden; background: #dce9e9; }
+    .category-track span { display: block; height: 100%; background: var(--rose); }
+    .comparison { margin: 0 0 46px; }
+    .comparison-title { margin: 0 0 14px; color: var(--blue); font-size: 18px; letter-spacing: .08em; }
+    .comparison-note { margin: -6px 0 14px; color: var(--muted); font-size: 11px; }
+    .source-link-wrap { display: flex; justify-content: center; margin-top: 24px; }
+    .source-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: min(100%, 320px); padding: 15px 22px; border: 2px solid var(--blue); color: white; background: var(--blue); box-shadow: 0 4px 12px rgb(38 55 70 / .14); font-size: 15px; font-weight: 700; letter-spacing: .04em; text-decoration: none; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+    .source-link:hover, .source-link:focus-visible { border-color: var(--rose-deep); color: white; background: var(--rose-deep); text-decoration: none; transform: translateY(-1px); }
+    .source-link:focus-visible { outline: 3px solid rgb(217 129 114 / .35); outline-offset: 3px; }
+    .comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .comparison-card { min-width: 0; padding: 16px; border: 1px solid #d4e3e5; background: linear-gradient(135deg, #edf7f7, var(--paper-light)); }
+    .comparison-card h3 { margin: 0 0 13px; color: var(--blue); font-size: 13px; line-height: 1.5; }
+    .comparison-rows { display: grid; gap: 8px; }
+    .comparison-row { display: grid; grid-template-columns: minmax(100px, 1.1fr) minmax(70px, 2fr) 38px; align-items: center; gap: 9px; }
+    .comparison-row.featured { padding-left: 4px; border-left: 2px solid #d9b5ad; }
+    .comparison-name { overflow-wrap: anywhere; color: var(--ink); font-size: 10px; line-height: 1.35; }
+    .comparison-row.featured .comparison-name { color: var(--blue); font-weight: 600; }
+    .comparison-track { height: 9px; overflow: hidden; background: #dce9e9; }
+    .comparison-track span { display: block; height: 100%; background: #94adb2; }
+    .comparison-row.featured .comparison-track span { background: var(--rose); }
+    .comparison-value { color: var(--blue); font: 700 11px/1 sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+    .comparison-empty { color: var(--muted); font-size: 11px; }
+    .radar-wrap { width: min(100%, 350px); margin: 0 auto; }
+    .radar-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .radar-grid { fill: none; stroke: #cbdfe2; stroke-width: 1; }
+    .radar-axis { stroke: #d5e5e7; stroke-width: 1; }
+    .radar-data { fill: rgb(217 129 114 / .24); stroke: var(--rose-deep); stroke-width: 2; stroke-linejoin: round; }
+    .radar-point { fill: var(--rose-deep); }
+    .radar-label { fill: var(--muted); font: 10px sans-serif; }
+    .radar-scale { fill: #81979a; font: 8px sans-serif; }
+    @media (max-width: 960px) { .result-panel { grid-template-columns: minmax(0, 1fr) minmax(250px, .9fr); gap: 14px; padding: 15px; } }
+    @media (max-width: 620px) { .result-panel { grid-template-columns: 1fr; gap: 14px; padding: 14px; } .radar-wrap { width: min(100%, 320px); } .comparison-grid { grid-template-columns: 1fr; gap: 11px; } .comparison-card { padding: 13px; } .comparison-row { grid-template-columns: minmax(92px, 1fr) minmax(70px, 1.5fr) 38px; gap: 7px; } }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+    .card { min-width: 0; padding: 10px; border: 1px solid #e4d9cd; background: var(--paper-light); box-shadow: 0 5px 18px rgb(65 49 35 / .045); }
+    .photo-button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--tile); cursor: zoom-in; overflow: hidden; }
+    .photo-button::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(38 55 70 / .08); pointer-events: none; }
+    .photo-button img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; transition: transform .35s ease; }
+    .photo-button:hover img, .photo-button:focus-visible img { transform: scale(1.025); }
+    .photo-button:focus-visible { outline: 2px solid var(--rose-deep); outline-offset: 3px; }
+    .photo-placeholder { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; border: 1px dashed #c9bdb0; background: #f0eee8; color: #9b958b; }
+    .photo-placeholder span { font: 300 36px/1 sans-serif; }
+    .report { margin-top: 18px; padding: 16px; border: 1px solid #d4e3e5; background: linear-gradient(135deg, #edf7f7, var(--paper-light)); }
+    .report h4 { margin: 0 0 8px; color: var(--blue); font-size: 13px; font-weight: 600; letter-spacing: .08em; }
+    .report-content { padding: 12px; border: 1px solid var(--line); background: var(--paper-light); color: var(--ink); font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { padding: 23px 0 34px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font: 10px/1.6 sans-serif; letter-spacing: .2em; }
+    .lightbox { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 26px; background: rgb(24 38 48 / .94); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease; }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox img { display: block; max-width: min(100%, 1400px); max-height: calc(100vh - 52px); object-fit: contain; }
+    .close { position: absolute; top: 16px; right: 18px; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / .55); border-radius: 50%; background: transparent; color: white; font: 26px/1 sans-serif; cursor: pointer; }
+    @media (max-width: 960px) {
+      .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .hero { grid-template-columns: 1fr; align-items: start; gap: 18px; }
+      .question { max-width: 520px; }
+    }
+    @media (max-width: 620px) {
+      .shell { width: calc(100% - 32px); }
+      header { padding: 42px 0 28px; }
+      header::after { width: 220px; height: 220px; right: -80px; top: 34px; }
+      .brandline { margin-bottom: 17px; }
+      h1 { font-size: clamp(60px, 18vw, 88px); }
+      .question { font-size: 17px; line-height: 1.8; }
+      .underbar { margin-top: 24px; }
+      main { padding-bottom: 56px; }
+      .photo-grid { grid-template-columns: 1fr; gap: 17px; }
+      .checklist-grid, .checklist-items { grid-template-columns: 1fr; }
+      .checklist-head-controls { gap: 8px; }
+      .checklist-category { padding: 12px; }
+      .groups { gap: 28px; }
+      .bath-group { padding-bottom: 23px; }
+      .group-title { font-size: 22px; }
+      .nonbath-stamp { width: 38px; height: 38px; font-size: 9px; }
+      .group-date { font-size: 18px; }
+      .group-metadata { gap: 17px; }
+      .card { padding: 8px; }
+      .photo-button img { aspect-ratio: 4 / 3; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="topline" aria-hidden="true"></div>
+  <div class="shell">
+    <header>
+      <div class="brandline"><span class="mark" aria-hidden="true">ゆ</span><span>PERSONAL BATHHOUSE ARCHIVE</span></div>
+      <div class="hero">
+        <h1>おふろぐ</h1>
+        <p class="question">銭湯とは何があって、<br>何がない施設なのか</p>
+      </div>
+      <div class="underbar"><span class="bath-mark" aria-hidden="true">♨</span></div>
+    </header>
+    <main>
+      <section class="checklist-section" aria-labelledby="checklist-title">
+        <div class="section-head"><h2 id="checklist-title">施設検索タグ（50項目）</h2><div class="checklist-head-controls"><span class="count">複数選択可</span><button class="clear-filters" id="clearFilters" type="button" hidden>選択解除</button></div></div>
+        <p class="filter-instructions">タグを選ぶと、その項目が「◯」の施設に絞り込みます。選んだタグをすべて満たす施設が表示されます。</p>
+        <div class="checklist-grid" id="checklist" aria-label="施設検索タグ一覧"></div>
+      </section>
+      <div class="section-head"><h2>訪問記録</h2><span class="count" id="count"></span></div>
+      <div class="groups" id="archive" aria-label="訪問記録一覧"></div>
+      <p class="no-results" id="noResults" hidden>該当なし</p>
+      <section class="comparison" aria-labelledby="comparison-title">
+        <h2 class="comparison-title" id="comparison-title">施設別・カテゴリ比較</h2>
+        <p class="comparison-note">指定の4施設を色付きで強調しています。</p>
+        <div class="comparison-grid" id="comparison"></div>
+        <div class="source-link-wrap"><a class="source-link" href="https://stkyotoartacjp-my.sharepoint.com/:x:/g/personal/i-asaji6272_st_kyoto-art_ac_jp/IQDrjZFDGDqmTKcezLA2bHHLAYJ8X2L6-eOFa12ZYtjmTp4?e=U8nwr8&amp;action=embedview&amp;wdAllowInteractivity=False" target="_blank" rel="noopener noreferrer">確認項目の結果一覧<span aria-hidden="true">↗</span></a></div>
+      </section>
+    </main>
+    <footer>おふろぐ</footer>
+  </div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="写真を拡大表示">
+    <button class="close" id="close" type="button" aria-label="閉じる">×</button>
+    <img id="largeImage" alt="">
+  </div>
+  <script>
+    const visits = [
+      ...Array.from({ length: 3 }, () => ({ date: "12月1日", bath: "新地湯" })),
+      ...Array.from({ length: 3 }, () => ({ date: "12月2日", bath: "しののめ湯" })),
+      { date: "12月2日", bath: "伏見寿湯" },
+      ...Array.from({ length: 4 }, () => ({ date: "12月3日", bath: "東山湯" })),
+      { date: "12月3日", bath: "京都市立養正浴場" },
+      ...Array.from({ length: 3 }, () => ({ date: "12月4日", bath: "鞍馬湯" })),
+      { date: "12月5日", bath: "ぎょうざ湯福助" },
+      ...Array.from({ length: 3 }, () => ({ date: "12月5日", bath: "長者湯" })),
+      ...Array.from({ length: 2 }, () => ({ date: "12月5日", bath: "カプセルホテル" })),
+      { date: "12月6日", bath: "浅地家のお風呂" },
+      ...Array.from({ length: 3 }, () => ({ date: "12月7日", bath: "市民プール" }))
+    ];
+    const records = visits.map((visit, index) => ({
+      photo: String(index + 1).padStart(2, "0") + ".jpg",
+      number: String(index + 1).padStart(2, "0"),
+      ...visit
+    }));
+    const archive = document.getElementById("archive");
+    const lightbox = document.getElementById("lightbox");
+    const largeImage = document.getElementById("largeImage");
+    const closeButton = document.getElementById("close");
+    const checkItems = [
+      "利用料金は550円以下か", "店舗名に「湯」の有無", "シャワーがある", "浴槽の有無", "ジェットバスの有無",
+      "薬湯の有無", "電気風呂の有無", "サウナの有無", "岩盤浴の有無", "水風呂の有無",
+      "体重計の有無", "桶の有無", "バスチェアの有無", "洗剤の有無", "洗剤は無料か",
+      "タオルの有無", "タオルは無料か", "ドライヤーの有無", "ドライヤーは無料か", "スキンケア用品有無",
+      "下駄箱の有無", "荷物かごの有無", "京都府浴場組合への加入", "飲料の有無", "瓶牛乳の販売の有無",
+      "アイスの販売の有無", "アルコールの販売の有無", "食べ物の有無", "飲料は無料か", "下駄箱の鍵は松竹錠か",
+      "荷物入れの鍵は松竹錠か", "昔のマッサージチェアの有無", "スタンド式ドライヤーの有無", "タイル絵の有無", "シャワーホースがない",
+      "招き猫の有無", "のれんの有無", "お風呂場の広告の有無", "入浴中に他者と対面しない", "水着の着用の可否",
+      "番台から脱衣所が見えない", "番台が女性", "男湯の声が聞こえてこない", "テレビの有無", "新聞や雑誌の有無",
+      "マッサージ機の有無", "マッサージ機は無料", "掃除用具の有無", "遊泳が可能", "宿泊が可能"
+    ];
+    const metricCategories = [
+      { name: "入浴施設としての充実度", short: "入浴", total: 23 },
+      { name: "飲食施設としての充実度", short: "飲食", total: 6 },
+      { name: "レトロ空間としての充実度", short: "レトロ", total: 9 },
+      { name: "プライバシー配慮の充実度", short: "プライバシー", total: 5 },
+      { name: "リラクゼーション施設としての充実度", short: "リラックス", total: 7 }
+    ];
+    let itemOffset = 0;
+    document.getElementById("checklist").innerHTML = metricCategories.map(category => {
+      const start = itemOffset;
+      const items = checkItems.slice(start, start + category.total).map((item, index) => {
+        const itemNumber = start + index + 1;
+        return '<li class="checklist-item"><button class="checklist-tag" type="button" aria-pressed="false" data-check-item="' + itemNumber + '"><span class="checklist-number">' + String(itemNumber).padStart(2, "0") + '</span><span class="checklist-label">' + item + '</span><span class="checklist-check" aria-hidden="true"></span></button></li>';
+      }).join("");
+      itemOffset += category.total;
+      return '<section class="checklist-category"><div class="checklist-category-head"><h3 class="checklist-category-title">' + category.name + '</h3><span class="checklist-category-count">' + category.total + '項目</span></div><ol class="checklist-items">' + items + '</ol></section>';
+    }).join("");
+    const facilityChecklist = {
+      "新地湯": "11111001011111010100111000000111111101000101110100",
+      "しののめ湯": "11111001011111010100111100000111111101001001110100",
+      "伏見寿湯": "11111111011111010100111100000110011101001101011100",
+      "東山湯": "11111101011111010100111110100111111101001001010100",
+      "京都市立養正浴場": "10111010011111111110110000000110011000000111011000",
+      "鞍馬湯": "11111111011111010100111100100110111101001001110100",
+      "ぎょうざ湯福助": "01110001010101110101110100110000000000001111000000",
+      "長者湯": "11111111011111010101111110000110011101001001111100",
+      "カプセルホテル": "00110000011111111111000100011000000000111110100101",
+      "浅地家のお風呂": "10110000001101111111100100011000000000111110100111",
+      "市民プール": "10110001011000010110010101010000000000111110000010"
+    };
+    const selectedItems = new Set();
+    const archiveGroups = [];
+    const clearFiltersButton = document.getElementById("clearFilters");
+    const noResultsMessage = document.getElementById("noResults");
+    const facilityMetrics = {
+      "新地湯": [16, 0, 8, 1, 4],
+      "しののめ湯": [16, 1, 8, 1, 4],
+      "伏見寿湯": [18, 1, 6, 2, 4],
+      "東山湯温泉": [17, 3, 8, 1, 3],
+      "京都市立養正浴場": [17, 0, 4, 2, 3],
+      "鞍馬湯": [18, 2, 7, 1, 4],
+      "ぎょうざ湯福助": [13, 3, 0, 3, 1],
+      "長者湯": [19, 2, 6, 1, 5],
+      "カプセルホテル": [13, 3, 0, 5, 3],
+      "浅地家": [13, 3, 0, 5, 4],
+      "市民プール": [10, 3, 0, 5, 1]
+    };
+    const metricColumnAliases = { "東山湯": "東山湯温泉", "浅地家のお風呂": "浅地家" };
+    const reportDefaults = {
+      "12月1日|新地湯": `19:15〜19:45に利用。
+
+初めての銭湯だった。何を持っていけばいいか、何もわからないままお風呂セットをとりあえず持って行った。番台のおばあちゃんが色々備品の場所を教えてくれた。着替えてるおばちゃんがいてそのおばちゃんもさっきの番台のおばちゃんの言っていたこととほぼ同じことを教えてくれた。それ聞くの1回目ですっていうリアクションをしておいた。浴槽に入ろうとしたらあまりにも熱くて「アツッ！！」ってなってたら体を洗っていたおばあちゃんが奥の浴槽の方が入りやすいと親切に教えてくれた。そのおばあちゃんは一生体洗ってた。背中流してあげたらよかったかな､､。お風呂場出る時も声掛けてくれた。この人の孫になりたいと思った。私が服を着てたら最初に色々教えてくれたおばちゃんが帰るとこで「温かったやろ」と声をかけてくれた。満面の笑みではいっ！と答えた。この人の孫にもなりたい。帰りは番台のおばあちゃんのおおきにという言葉に京都だなと感じた京都人であった。ナチュラルおおきには京都の人でなかなか聞かないからテンション上がる。`,
+      "12月2日|しののめ湯": `18:15〜18:45に利用。
+
+テレビで通販番組やってた。あんま誰にも声掛けられないな、なんて思って過ごしてたら周りのおばちゃんたちがこんにちはって言いながら次々と入場。知り合いなのかなと思っていたけど、そうではなさそう。途中で「あ、これ自分に向けたこんにちはでもあったのかもしれない」と気づいて、こんにちはのこの字も口から出なかったことを人間として反省する。相手を知っているも、いないも関係ない、挨拶はみんなにするものだよなということを実感。プライベートな場であるからこそ、挨拶を交わしてお互いのことを害のない人間ですよと明示する意味合いもあるのかもなと思った。お風呂上がりに自販機で買って飲んだ麦茶が今まで飲んだ麦茶の中で1番美味しかった。タオル返そうと思って帰りに番台のおじちゃんに声掛けたらアイコス吸ってた。こういうルーズなとこも銭湯らしいなとなんとなく思った。`,
+      "12月2日|伏見寿湯": `19:45〜20:15に利用。
+
+入ったら元気に番台のおばちゃんがこんにちはって言ってくれてた。電気風呂が衝撃的だった。こんなもの入っていいのかと思った。痺れるの面白い感覚だった、足とかつった時と同じのを全身で感じた。荷物入れの鍵を閉め忘れているおばあさんにそれを教えてあげるお姉さんを目撃した。そういう交流もあるんだなって思った。おばあちゃん浴槽の後ろのボタンを押したらボッって泡が出るところを目撃。何それおもろそう！わたしもやる！！ってやってみたらバブルに吹き飛ばされた。おばあさん体幹強すぎやろ、なんでさっき微動だにせずにこの泡の波に押されへんかってんと思った。一言も交わしてないけど行動を見て学び、新しいことを開拓していく、これも一種のコミュニケーションなのかもしれないと思った。桶がケロリンだった。脱衣所のテレビで歌謡祭が流れてた。ドライヤーしながらAKB48と乃木坂46見れてラッキー。施設全体が新しくてめっちゃ綺麗だった。`,
+      "12月3日|東山湯": `18:00〜18:30に利用。
+
+上から出るお湯はそんな熱くない、下のお湯がクソ熱い。下駄箱に大量の有名人のポースターが貼られていた。脱衣所もビートルズだらけなら困るな、裸体をビートルズに見つめられるの落ち着かないなと思ってたら脱衣所にはなくて安心、と思ってたらでっかいポスターが1枚、荷物置きに並んだ位置に貼ってあった。ビートルズだらけのお店でずっとビートルズの曲が流れていた。テレビなかった。浴槽でおばあちゃんが泳いでた。まじかと思った。浴槽浅かった。なんかジェットバスの下が光ってておお！光ってる！！ってなった。明るくなったり暗くなったりでおもろかった。ドライヤーを先に使っていたおばさまがドライヤー使用後に床を軽くクイックルで掃除していて、そういう配慮や思いやりによって銭湯はできているのかもなと感じた。見習ってドライヤーしたあと自分もサッと掃除した。女性は髪が長いからドライヤーしたら床一面髪の毛みたいなことあるから大事だなって思った。来る人来る人知り合いっぽかった。インフルエンザ流行ってるねって話してた。段々銭湯のシステムわかってきた。初のコーヒー牛乳飲んだ味の薄い牛乳ってかんじ。ビールも悩んだが軽く脱水状態なのでこれで飲んだら、めっちゃ酔ってしまいそうだからやめた。ビートルズの鼻歌で去っていくおじさんが印象的だった。番台さんが同い年ぐらいぽかった。`,
+      "12月3日|京都市立養正浴場": `19:00〜19:30に利用。
+
+番台のおばちゃんに雨降ってる？って聞かれた。上着濡れてるからタオルいるかって聞いてくれた。常連のおばあちゃんがカゴとかの位置をドライヤーしながら教えてくれた。ドライヤーに勝る大きな声で教えてくれた。ドライヤー止めればいいのになって思った。テレビではバライティー番組が流れてた。しばらく待たないと温かくならないタイプのシャワーだった。そんなあったかくない。なんかクルクルサイドで回すとお湯が出る蛇口だった。どの銭湯もシャワーヘッドの根元に蛇口があるのに珍しいなと思った。ここでもおばさまたちがインフル流行ってるねって話してた。`,
+      "12月4日|鞍馬湯": `19:00〜19:30に利用。
+
+施設が全体的に狭かった。レトロな頭をカプセルに突っ込むタイプのドライヤーをやってみた全然乾かなかった。ショートカットの人がやるものだとい思った。空のような壁紙だった。お風呂上がりでホカホカしてたらなんか天国に来てしまったのかと思った。結構建物が新しくて綺麗。おじちゃんたちに混ざってフロントでビール飲んだ床暖房がついてて足がポカポカした。番台のおじちゃんはテレビに夢中になっていた。`,
+      "12月5日|ぎょうざ湯福助": `19時頃に利用。
+銭湯に似て非なるものとして資料の一つに選んだ。
+お店の場所を勘違いしており、友達を30分待たせてしまった。かなり反省。その後餃子やチャーハン、ビールなどを食べて飲んで幸せに満ちた。すんごいおいしくて無我夢中で食べてしまった。テンション上がってここで働いている友達にウザ絡みをしてしまった。こちらも反省している。サウナなどは利用しなかったので、友達にインタビューを行った。`,
+      "12月5日|長者湯": `23:00〜23:30に利用。
+
+人生で初めてナチュラル「おこしやす」を聞いた。番台のおじいちゃんがニコニコだった。庭に鯉が泳いでた。夜遅かったのに結構人がいた。周りは住宅街で時間が時間なのもあって全然人気がない場所だった。ほどよい熱さで、趣もあるけど清潔で、おじいちゃん家に来たって感じの安心感があった。比較的若い人が多かった。メジャーな銭湯の飲み物が揃えてあったがぬるかった。でもポカリがめっちゃ美味しく感じた。カゴとロッカーの数字があべこべでそのゆるさが銭湯ならではだと感じた。お風呂入ったらアイス食べたくなると三つ子みたいな女の子が話していた。それな〜って思った。`,
+      "12月5日|カプセルホテル": `銭湯に似て非なるものとして資料の一つに選んだ。バイトで前乗りする必要があって一晩利用した。宿泊所業界の銭湯ってかんじ。プライベートがあるようで絶妙に他者の気配を感じるのが面白かった。寝れたけど変な夢を見た、中山先生と電波塔の上に登る夢を見た。なんで？`,
+      "12月6日|浅地家のお風呂": `20:00〜20:30に利用。
+
+銭湯に似て非なるもの、というかお風呂だからという理由で資料の一つに選んだ。久々の家風呂はとても安心感があった。お風呂嫌いだけどちょっと好きになった気がする。やっぱり家のシャンプーが一番髪質に合うからギシギシにならなくていいなと思った。変に周りを気にする必要もないしプライベート空間の確保って大事だなって感じた。結構銭湯って気を張っていたんだと気づいた。でもまた銭湯に行きたいとも思う。`,
+      "12月7日|市民プール": `こちらも銭湯に似て非なるものとして資料の一つに選んだ。13時ごろに訪れた。小学生の時に夏休み友達と通いつめた場所。ここで泳ぎまくったし、アイス山ほど食べた私の小学生時代の思い出が詰まっていてある意味ノスタルジックな場所だと思った。結構銭湯に近いなと思った。`
+    };
+    function formatPercent(checked, total) {
+      return Math.round(checked / total * 100) + "%";
+    }
+    function radarMarkup(values, bath) {
+      const cx = 160, cy = 145, radius = 82;
+      const point = (index, value) => {
+        const angle = (-90 + index * 72) * Math.PI / 180;
+        const distance = radius * value / 100;
+        return { x: cx + Math.cos(angle) * distance, y: cy + Math.sin(angle) * distance };
+      };
+      const ringMarkup = [20, 40, 60, 80, 100].map(level => {
+        const points = metricCategories.map((_, index) => point(index, level)).map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+        return '<polygon class="radar-grid" points="' + points + '"></polygon>';
+      }).join("");
+      const axes = metricCategories.map((_, index) => {
+        const p = point(index, 100);
+        return '<line class="radar-axis" x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '"></line>';
+      }).join("");
+      const dataPoints = values.map((value, index) => point(index, value)).map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+      const dots = values.map((value, index) => { const p = point(index, value); return '<circle class="radar-point" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"></circle>'; }).join("");
+      const labels = [
+        { x: 160, y: 35, anchor: "middle" },
+        { x: 253, y: 116, anchor: "start" },
+        { x: 216, y: 250, anchor: "middle" },
+        { x: 104, y: 250, anchor: "middle" },
+        { x: 67, y: 116, anchor: "end" }
+      ].map((position, index) => '<text class="radar-label" x="' + position.x + '" y="' + position.y + '" text-anchor="' + position.anchor + '">' + metricCategories[index].short + '</text>').join("");
+      const accessibleValues = values.map((value, index) => metricCategories[index].name + " " + formatPercent(value, 100)).join("、");
+      return '<svg viewBox="0 0 320 280" role="img" aria-label="' + bath + 'のカテゴリ別レーダーチャート。' + accessibleValues + '"><g>' + ringMarkup + axes + '<polygon class="radar-data" points="' + dataPoints + '"></polygon>' + dots + labels + '</g></svg>';
+    }
+    function comparisonMarkup(visibleFacilities = null) {
+      const displayNames = { "東山湯温泉": "東山湯", "浅地家": "浅地家のお風呂" };
+      const highlightedFacilities = new Set(["カプセルホテル", "ぎょうざ湯福助", "市民プール", "浅地家のお風呂"]);
+      return metricCategories.map((category, categoryIndex) => {
+        const rows = Object.entries(facilityMetrics).filter(([sourceName]) => visibleFacilities === null || visibleFacilities.has(displayNames[sourceName] || sourceName)).map(([sourceName, values]) => ({
+          name: displayNames[sourceName] || sourceName,
+          checked: values[categoryIndex],
+          percent: values[categoryIndex] / category.total * 100,
+          featured: highlightedFacilities.has(displayNames[sourceName] || sourceName)
+        })).sort((a, b) => b.percent - a.percent || a.name.localeCompare(b.name, "ja"));
+        const bars = rows.map(row => '<div class="comparison-row' + (row.featured ? ' featured' : '') + '"><span class="comparison-name">' + row.name + '</span><span class="comparison-track" role="img" aria-label="' + row.name + ' ' + formatPercent(row.checked, category.total) + '"><span style="width:' + row.percent + '%"></span></span><span class="comparison-value">' + formatPercent(row.checked, category.total) + '</span></div>').join("");
+        return '<section class="comparison-card" aria-label="' + category.name + '"><h3>' + category.name + '</h3><div class="comparison-rows">' + (bars || '<p class="comparison-empty">該当なし</p>') + '</div></section>';
+      }).join("");
+    }
+    document.getElementById("comparison").innerHTML = comparisonMarkup();
+    function resultMarkup(bath) {
+      const sourceName = metricColumnAliases[bath] || bath;
+      const values = facilityMetrics[sourceName];
+      if (!values) return "";
+      const overall = values.reduce((sum, value) => sum + value, 0);
+      const rows = metricCategories.map((category, index) => {
+        const checked = values[index];
+        const percentage = checked / category.total * 100;
+        return '<div class="category-row"><div class="category-row-head"><span class="category-name">' + category.name + '</span><span class="category-percent">' + formatPercent(checked, category.total) + '</span></div><div class="category-row-foot"><span>' + checked + '/' + category.total + '項目</span><span class="category-track"><span style="width:' + percentage + '%"></span></span></div></div>';
+      }).join("");
+      const facilitiesWithoutSourceNote = new Set(["カプセルホテル", "浅地家のお風呂", "市民プール", "東山湯"]);
+      const sourceNote = sourceName === bath || facilitiesWithoutSourceNote.has(bath) ? "" : '<p class="metric-source">表の列名：' + sourceName + '</p>';
+      return '<div class="result-panel"><div class="result-overview"><div class="overall-score"><span class="overall-label">全50項目の「◯」</span><strong class="overall-percent">' + formatPercent(overall, 50) + '</strong><span class="overall-count">' + overall + '/50項目</span></div>' + sourceNote + '<div class="category-stats">' + rows + '</div></div><div class="radar-wrap">' + radarMarkup(values.map((value, index) => value / metricCategories[index].total * 100), bath) + '</div></div>';
+    }
+
+    const groupsByVisit = new Map();
+    const nonBathhouseFacilities = new Set(["カプセルホテル", "ぎょうざ湯福助", "市民プール", "浅地家のお風呂"]);
+    records.forEach(record => {
+      const key = JSON.stringify([record.date, record.bath]);
+      if (!groupsByVisit.has(key)) groupsByVisit.set(key, { date: record.date, bath: record.bath, items: [] });
+      groupsByVisit.get(key).items.push(record);
+    });
+
+    groupsByVisit.forEach(({ date, bath, items }) => {
+      const group = document.createElement("section");
+      group.className = "bath-group";
+      const nonBathStamp = nonBathhouseFacilities.has(bath) ? '<span class="nonbath-stamp" role="img" aria-label="非銭湯">非銭湯</span>' : "";
+      group.innerHTML = '<div class="group-head"><div class="group-metadata"><div class="group-meta"><span class="group-label">銭湯名</span><div class="group-titleline"><h3 class="group-title">' + bath + '</h3>' + nonBathStamp + '</div></div><div class="group-meta"><span class="group-label">訪問日</span><p class="group-date">' + date + '</p></div></div></div><div class="result-slot"></div><div class="photo-grid"></div><section class="report"><h4>レポート</h4><div class="report-content"></div></section>';
+      group.querySelector(".result-slot").innerHTML = resultMarkup(bath);
+      const grid = group.querySelector(".photo-grid");
+      items.forEach(({ photo, number }) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        if (photo) {
+          card.innerHTML = '<button class="photo-button" type="button" aria-label="記録 ' + number + ' の写真を拡大表示"><img src="images/' + photo + '" alt="記録 ' + number + ' の写真" loading="lazy" decoding="async"></button>';
+          card.querySelector(".photo-button").addEventListener("click", () => {
+            largeImage.src = "images/" + photo;
+            largeImage.alt = "記録 " + number + " の写真";
+            lightbox.classList.add("open");
+            closeButton.focus();
+          });
+        } else {
+          card.innerHTML = '<div class="photo-placeholder" role="img" aria-label="写真未追加"><span aria-hidden="true">＋</span></div>';
+        }
+        grid.append(card);
+      });
+      const report = group.querySelector(".report-content");
+      const reportKey = "ofuro-log-report:" + date + ":" + bath;
+      const reportId = date + "|" + bath;
+      const revisedReport = reportId === "12月5日|ぎょうざ湯福助" || reportId === "12月2日|伏見寿湯";
+      report.textContent = revisedReport ? reportDefaults[reportId] : localStorage.getItem(reportKey) || reportDefaults[reportId] || "";
+      archive.append(group);
+      archiveGroups.push({ bath, element: group });
+    });
+    function applyFacilityFilter() {
+      const matchingFacilities = new Set(Object.entries(facilityChecklist)
+        .filter(([, checks]) => Array.from(selectedItems).every(itemNumber => checks[itemNumber - 1] === "1"))
+        .map(([facility]) => facility));
+      let visibleCount = 0;
+      archiveGroups.forEach(({ bath, element }) => {
+        const visible = matchingFacilities.has(bath);
+        element.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      document.getElementById("count").textContent = `表示 ${visibleCount} / ${archiveGroups.length}施設`;
+      noResultsMessage.hidden = visibleCount > 0;
+      clearFiltersButton.hidden = selectedItems.size === 0;
+      document.getElementById("comparison").innerHTML = comparisonMarkup(matchingFacilities);
+    }
+    document.querySelectorAll(".checklist-tag").forEach(button => {
+      button.addEventListener("click", () => {
+        const itemNumber = Number(button.dataset.checkItem);
+        if (selectedItems.has(itemNumber)) selectedItems.delete(itemNumber);
+        else selectedItems.add(itemNumber);
+        button.setAttribute("aria-pressed", String(selectedItems.has(itemNumber)));
+        applyFacilityFilter();
+      });
+    });
+    clearFiltersButton.addEventListener("click", () => {
+      selectedItems.clear();
+      document.querySelectorAll(".checklist-tag").forEach(button => button.setAttribute("aria-pressed", "false"));
+      applyFacilityFilter();
+    });
+    applyFacilityFilter();
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      largeImage.removeAttribute("src");
+    }
+    closeButton.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", event => { if (event.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeLightbox(); });
+  </script>
+</body>
+</html>
